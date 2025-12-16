@@ -3,7 +3,7 @@ name: Build ArduPilot Plane with AIS
 on:
   push:
     branches:
-      - build_copter_ais  # ваша кастомная ветка
+      - master  # ваша кастомная ветка
   workflow_dispatch:  # возможность запускать вручную
 
 jobs:
@@ -14,7 +14,7 @@ jobs:
       # 1. Клонируем форк с вашей ветки
       - uses: actions/checkout@v3
         with:
-          ref: build_ais_plane
+          ref: master
           fetch-depth: 0  # подтягиваем все коммиты
 
       # 2. Добавляем upstream оригинального репо
