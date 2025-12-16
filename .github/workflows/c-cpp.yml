@@ -42,7 +42,7 @@ jobs:
 
       # 7. Загружаем артефакт прошивки
       - name: Upload firmware
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: arduplane-ais
           path: build/px4-v5/bin/arduplane.elf
