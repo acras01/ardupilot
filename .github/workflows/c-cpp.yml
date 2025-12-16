@@ -1,0 +1,48 @@
+name: Build ArduPilot Plane with AIS
+
+on:
+  push:
+    branches:
+      - build_copter_ais  # ваша кастомная ветка
+  workflow_dispatch:  # возможность запускать вручную
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Клонируем форк с вашей ветки
+      - uses: actions/checkout@v3
+        with:
+          ref: build_ais_plane
+          fetch-depth: 0  # подтягиваем все коммиты
+
+      # 2. Добавляем upstream оригинального репо
+      - name: Add upstream
+        run: git remote add upstream https://github.com/ArduPilot/ardupilot.git
+
+      # 3. Подтягиваем нужную релизную ветку
+      - name: Fetch release branch
+        run: |
+          git fetch upstream Plane-4.4
+          git checkout -B Plane-4.4 upstream/Plane-4.4
+
+      # 4. Применяем кастомизацию AIS (можно через патч или commit)
+      - name: Enable AIS
+        run: |
+          sed -i 's|//#define AP_AIS_ENABLED|#define AP_AIS_ENABLED|g' libraries/AP_AIS/Config.h
+
+      # 5. Устанавливаем зависимости
+      - name: Install dependencies
+        run: sudo apt update && sudo apt install git build-essential python3 python3-pip -y
+
+      # 6. Сборка прошивки для Pixhawk
+      - name: Build Plane
+        run: ./waf plane --board px4-v5 --targets=default
+
+      # 7. Загружаем артефакт прошивки
+      - name: Upload firmware
+        uses: actions/upload-artifact@v3
+        with:
+          name: arduplane-ais
+          path: build/px4-v5/bin/arduplane.elf
